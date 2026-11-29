@@ -1,0 +1,1885 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autolavado · Asistente MCP</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f8fa;
+      --panel: #ffffff;
+      --panel2: #f0f2f5;
+      --line: #dde1e7;
+      --text: #1b2330;
+      --muted: #667085;
+      --accent: #0f766e;
+      --accent-soft: #d9f2ee;
+      --ok: #15803d;
+      --ok-soft: #dcf5e4;
+      --err: #b42318;
+      --err-soft: #fde4e1;
+      --warn: #a15c07;
+      --warn-soft: #fdf0d5;
+      --blue: #1d4ed8;
+      --blue-soft: #e0e9ff;
+      --violet: #6d28d9;
+      --violet-soft: #ece4fd;
+      --k: #7a3e9d;
+      --s: #0b7a4b;
+      --n: #b45309;
+      --b: #1d4ed8;
+      --c: #7b8494;
+      --mono: ui-monospace, "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.5 var(--sans)
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, .82);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 24px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: center
+    }
+
+    .brand {
+      display: flex;
+      gap: 10px;
+      align-items: center
+    }
+
+    .logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 16px;
+      background: linear-gradient(135deg, #14b8a6, #0f766e 55%, #6d28d9);
+      box-shadow: 0 2px 8px rgba(15, 118, 110, .35)
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      margin: 0;
+      font-weight: 650;
+      line-height: 1.15;
+      letter-spacing: -.01em
+    }
+
+    .brand-logo {
+      height: 44px;
+      width: 44px;
+      object-fit: contain;
+      display: block
+    }
+
+    .hero-logo {
+      display: block;
+      width: 160px;
+      height: 160px;
+      object-fit: contain;
+      margin: 0 auto 12px;
+      animation: float 4s ease-in-out infinite
+    }
+
+    .pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center
+    }
+
+    .pill {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted)
+    }
+
+    .pill.ok .dot {
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, .15)
+    }
+
+    .pill.bad .dot {
+      background: var(--err);
+      box-shadow: 0 0 0 3px rgba(180, 35, 24, .15)
+    }
+
+    nav {
+      display: flex;
+      gap: 2px;
+      background: var(--panel2);
+      padding: 3px;
+      border-radius: 999px;
+      overflow-x: auto
+    }
+
+    nav button {
+      background: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 16px;
+      cursor: pointer;
+      color: var(--muted);
+      white-space: nowrap;
+      font-weight: 500;
+      transition: .15s
+    }
+
+    nav button:hover {
+      color: var(--text)
+    }
+
+    nav button.on {
+      background: var(--panel);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(16, 24, 40, .12)
+    }
+
+    main {
+      padding: 22px 24px 40px;
+      max-width: 1280px;
+      margin: 0 auto
+    }
+
+    @media (max-width:980px) {
+      header {
+        grid-template-columns: 1fr auto
+      }
+
+      nav {
+        grid-column: 1/-1;
+        order: 3;
+        justify-self: center
+      }
+    }
+
+    section.tab {
+      display: none
+    }
+
+    section.tab.on {
+      display: block
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer
+    }
+
+    .btn:hover {
+      background: var(--panel2)
+    }
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: default
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600
+    }
+
+    .btn.small {
+      padding: 2px 8px;
+      font-size: 12px;
+      border-radius: 6px
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, .04)
+    }
+
+    .muted {
+      color: var(--muted)
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-size: 12.5px
+    }
+
+    .badge {
+      display: inline-block;
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap
+    }
+
+    .b-ok {
+      background: var(--ok-soft);
+      color: var(--ok)
+    }
+
+    .b-err {
+      background: var(--err-soft);
+      color: var(--err)
+    }
+
+    .b-warn {
+      background: var(--warn-soft);
+      color: var(--warn)
+    }
+
+    .b-blue {
+      background: var(--blue-soft);
+      color: var(--blue)
+    }
+
+    .b-violet {
+      background: var(--violet-soft);
+      color: var(--violet)
+    }
+
+    .b-gray {
+      background: var(--panel2);
+      color: var(--muted);
+      border-color: var(--line)
+    }
+
+    .b-accent {
+      background: var(--accent-soft);
+      color: var(--accent)
+    }
+
+    h2 {
+      font-size: 15px;
+      margin: 0 0 8px
+    }
+
+    h3 {
+      font-size: 13px;
+      margin: 12px 0 6px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em
+    }
+
+    /* chat */
+    #tab-chat {
+      max-width: 800px;
+      margin: 0 auto;
+      min-height: calc(100vh - 150px);
+      flex-direction: column
+    }
+
+    #tab-chat.on {
+      display: flex
+    }
+
+    .thread {
+      flex: 1;
+      display: flex;
+      flex-direction: column
+    }
+
+    .hero {
+      margin: auto;
+      text-align: center;
+      padding: 24px 0 16px;
+      animation: up .5s ease both
+    }
+
+    .hero.off {
+      display: none
+    }
+
+    .hero .orb {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      color: #fff;
+      background: conic-gradient(from 200deg, #14b8a6, #0f766e, #6d28d9, #14b8a6);
+      box-shadow: 0 8px 30px rgba(15, 118, 110, .35);
+      animation: float 4s ease-in-out infinite
+    }
+
+    .hero h2 {
+      font-size: 28px;
+      margin: 0 0 8px;
+      font-weight: 650;
+      letter-spacing: -.02em;
+      line-height: 1.2
+    }
+
+    .hero p {
+      color: var(--muted);
+      margin: 0 auto 26px;
+      max-width: 540px;
+      font-size: 15px
+    }
+
+    .chips {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+      margin: 0
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      font-size: 13.5px;
+      line-height: 1.4;
+      transition: .15s
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(15, 118, 110, .12);
+      transform: translateY(-1px)
+    }
+
+    @media (max-width:640px) {
+      .chips {
+        grid-template-columns: 1fr
+      }
+
+      .hero h2 {
+        font-size: 23px
+      }
+    }
+
+    .turn {
+      margin: 6px 0 26px;
+      animation: up .3s ease both
+    }
+
+    .u-msg {
+      background: #e9ecf0;
+      border-radius: 20px 20px 6px 20px;
+      padding: 10px 16px;
+      max-width: 82%;
+      width: fit-content;
+      margin-left: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-size: 15px
+    }
+
+    .a-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      align-items: flex-start
+    }
+
+    .av {
+      flex: none;
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      display: block
+    }
+
+    .av.pulse {
+      animation: latido 1.4s ease-in-out infinite
+    }
+
+    @keyframes latido {
+      50% {
+        transform: scale(1.12)
+      }
+    }
+
+    .a-body {
+      flex: 1;
+      min-width: 0;
+      font-size: 15px;
+      line-height: 1.7
+    }
+
+    .a-body p {
+      margin: 0 0 .8em
+    }
+
+    .a-body p:last-child {
+      margin-bottom: 0
+    }
+
+    .a-body h3,
+    .a-body h4 {
+      margin: 1em 0 .4em;
+      font-size: 16px;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--text)
+    }
+
+    .a-body h4 {
+      font-size: 15px
+    }
+
+    .a-body ul,
+    .a-body ol {
+      margin: .2em 0 .9em;
+      padding-left: 1.4em
+    }
+
+    .a-body li {
+      margin: .25em 0
+    }
+
+    .a-body code {
+      font-family: var(--mono);
+      font-size: .88em;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      padding: 1px 6px;
+      border-radius: 6px
+    }
+
+    .a-body pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      overflow: auto;
+      margin: .6em 0 1em;
+      line-height: 1.5
+    }
+
+    .a-body pre code {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      font-size: 13px
+    }
+
+    .a-body table {
+      border-collapse: collapse;
+      margin: .6em 0 1em;
+      font-size: 13.5px;
+      display: block;
+      overflow: auto;
+      max-width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px
+    }
+
+    .a-body th,
+    .a-body td {
+      border-bottom: 1px solid var(--line);
+      padding: 7px 12px;
+      text-align: left;
+      white-space: nowrap
+    }
+
+    .a-body th {
+      background: var(--panel2);
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em
+    }
+
+    .a-body tr:last-child td {
+      border-bottom: 0
+    }
+
+    .a-body hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 1em 0
+    }
+
+    .a-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 8px
+    }
+
+    .ic {
+      border: 0;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12.5px
+    }
+
+    .ic:hover {
+      background: var(--panel2);
+      color: var(--text)
+    }
+
+    .think {
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 30px
+    }
+
+    .dots span {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-right: 3px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: bounce 1.2s infinite ease-in-out
+    }
+
+    .dots span:nth-child(2) {
+      animation-delay: .15s
+    }
+
+    .dots span:nth-child(3) {
+      animation-delay: .3s
+    }
+
+    @keyframes bounce {
+
+      0%,
+      80%,
+      100% {
+        transform: scale(.5);
+        opacity: .4
+      }
+
+      40% {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+
+    @keyframes up {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    @keyframes float {
+      50% {
+        transform: translateY(-6px)
+      }
+    }
+
+    @keyframes pulse {
+      50% {
+        box-shadow: 0 0 0 8px rgba(20, 184, 166, .18)
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+
+    details.trace {
+      margin: 12px 0 0 50px
+    }
+
+    details.trace>summary {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      list-style: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 12.5px;
+      padding: 4px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      transition: .15s
+    }
+
+    details.trace>summary::-webkit-details-marker {
+      display: none
+    }
+
+    details.trace>summary:hover {
+      color: var(--text);
+      border-color: #c3cad5
+    }
+
+    details.trace>summary:before {
+      content: "▸";
+      font-size: 10px;
+      transition: transform .15s
+    }
+
+    details.trace[open]>summary:before {
+      transform: rotate(90deg)
+    }
+
+    details.trace>.tbody {
+      margin-top: 10px;
+      padding-left: 14px;
+      border-left: 2px solid var(--line)
+    }
+
+    details.trace .step {
+      margin: 8px 0
+    }
+
+    .composer {
+      position: sticky;
+      bottom: 0;
+      padding: 16px 0 12px;
+      background: linear-gradient(to top, var(--bg) 78%, rgba(247, 248, 250, 0));
+      z-index: 5
+    }
+
+    .cbox {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 12px 12px 8px 20px;
+      box-shadow: 0 6px 24px rgba(16, 24, 40, .08);
+      transition: .15s
+    }
+
+    .cbox:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 6px 28px rgba(15, 118, 110, .16)
+    }
+
+    .cbox textarea {
+      display: block;
+      width: 100%;
+      border: 0;
+      outline: 0;
+      resize: none;
+      background: transparent;
+      min-height: 28px;
+      max-height: 180px;
+      font-size: 15px;
+      line-height: 1.5;
+      padding: 2px 0
+    }
+
+    .crow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px
+    }
+
+    .crow .sp {
+      flex: 1
+    }
+
+    .send {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: .15s
+    }
+
+    .send:hover {
+      background: #0b5f58
+    }
+
+    .send:disabled {
+      background: #d0d5dd;
+      cursor: default
+    }
+
+    .tgl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 8px;
+      border-radius: 8px
+    }
+
+    .tgl:hover {
+      background: var(--panel2)
+    }
+
+    .tgl input {
+      accent-color: var(--accent);
+      margin: 0
+    }
+
+    .foot {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11.5px;
+      margin-top: 8px
+    }
+
+    .divider {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 18px 0;
+      display: flex;
+      gap: 10px;
+      align-items: center
+    }
+
+    .divider:before,
+    .divider:after {
+      content: "";
+      flex: 1;
+      border-top: 1px dashed var(--line)
+    }
+
+    .note {
+      font-size: 12.5px;
+      color: var(--warn);
+      background: var(--warn-soft);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin: 8px 0
+    }
+
+    .alert {
+      background: var(--err-soft);
+      color: var(--err);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      white-space: pre-wrap
+    }
+
+    .step {
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--blue);
+      background: var(--panel);
+      border-radius: 10px;
+      margin: 10px 0 10px 18px;
+      overflow: hidden
+    }
+
+    .step.tool {
+      border-left-color: var(--violet)
+    }
+
+    .step.errored {
+      border-left-color: var(--err)
+    }
+
+    .step>.hd {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      background: var(--panel2);
+      cursor: pointer
+    }
+
+    .step>.hd .t {
+      font-weight: 600
+    }
+
+    .step>.hd .sp {
+      margin-left: auto;
+      display: flex;
+      gap: 6px;
+      align-items: center
+    }
+
+    .step>.bd {
+      padding: 10px 12px
+    }
+
+    .step.collapsed>.bd {
+      display: none
+    }
+
+    .sec {
+      margin: 6px 0 10px
+    }
+
+    .sec>.lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .http {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 10px;
+      word-break: break-all
+    }
+
+    .http b {
+      color: var(--accent)
+    }
+
+    .spin {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--line);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: g .8s linear infinite;
+      vertical-align: -2px;
+      margin-right: 6px
+    }
+
+    @keyframes g {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .tabs2 {
+      display: flex;
+      gap: 4px;
+      margin: 6px 0
+    }
+
+    .tabs2 button {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 2px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px
+    }
+
+    .tabs2 button.on {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600
+    }
+
+    .msg {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin: 5px 0;
+      background: var(--panel)
+    }
+
+    .msg .role {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-right: 6px
+    }
+
+    .msg.r-system .role {
+      color: var(--muted)
+    }
+
+    .msg.r-user .role {
+      color: var(--accent)
+    }
+
+    .msg.r-assistant .role {
+      color: var(--blue)
+    }
+
+    .msg.r-tool .role {
+      color: var(--violet)
+    }
+
+    .msg .txt {
+      white-space: pre-wrap;
+      word-wrap: break-word
+    }
+
+    details>summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 12.5px
+    }
+
+    table.t {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 13px
+    }
+
+    table.t th,
+    table.t td {
+      border-bottom: 1px solid var(--line);
+      padding: 5px 8px;
+      text-align: left;
+      vertical-align: top
+    }
+
+    table.t th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+      font-weight: 700
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 3px 14px
+    }
+
+    .kv .k {
+      color: var(--muted)
+    }
+
+    .facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 4px 0 8px
+    }
+
+    /* json */
+    .jbox {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel2);
+      overflow: hidden
+    }
+
+    .jbar {
+      display: flex;
+      gap: 6px;
+      padding: 4px 8px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+      align-items: center
+    }
+
+    .jbar .sz {
+      margin-left: auto;
+      font-size: 11.5px;
+      color: var(--muted)
+    }
+
+    .jbody {
+      padding: 8px 10px;
+      font: 12.5px/1.55 var(--mono);
+      overflow: auto;
+      max-height: 520px
+    }
+
+    .jbody pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word
+    }
+
+    .jn,
+    .jr {
+      font: 12.5px/1.55 var(--mono)
+    }
+
+    .jh {
+      cursor: pointer;
+      display: flex;
+      gap: 4px;
+      align-items: baseline
+    }
+
+    .jh:hover {
+      background: color-mix(in srgb, var(--accent) 10%, transparent)
+    }
+
+    .jc {
+      margin-left: 16px;
+      border-left: 1px dotted var(--line);
+      padding-left: 8px
+    }
+
+    .tg {
+      width: 12px;
+      color: var(--muted);
+      flex: none;
+      font-size: 10px;
+      user-select: none
+    }
+
+    .jk {
+      color: var(--k)
+    }
+
+    .ji {
+      color: var(--c)
+    }
+
+    .jp {
+      color: var(--muted)
+    }
+
+    .js {
+      color: var(--s);
+      white-space: pre-wrap;
+      word-break: break-word
+    }
+
+    .jnum {
+      color: var(--n)
+    }
+
+    .jb {
+      color: var(--b)
+    }
+
+    .jnull {
+      color: var(--c)
+    }
+
+    .jmore {
+      color: var(--accent);
+      cursor: pointer;
+      margin-left: 6px;
+      font-size: 11.5px
+    }
+
+    .jr {
+      display: flex;
+      gap: 6px;
+      align-items: baseline;
+      flex-wrap: wrap
+    }
+
+    /* tools */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
+      gap: 14px
+    }
+
+    @media (max-width:640px) {
+      .tool-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .tool-grid .card {
+      margin: 0
+    }
+
+    .form {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 6px 10px;
+      align-items: center;
+      margin: 8px 0
+    }
+
+    .form input,
+    .form select {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 6px;
+      padding: 4px 8px;
+      width: 100%;
+      min-width: 0
+    }
+
+    .req {
+      color: var(--err)
+    }
+
+    /* arch */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      max-width: 880px
+    }
+
+    .fstep {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 10px 0;
+      position: relative
+    }
+
+    .fstep:not(:last-child):after {
+      content: "";
+      position: absolute;
+      left: 15px;
+      top: 42px;
+      bottom: -8px;
+      border-left: 2px dashed var(--line)
+    }
+
+    .fnum {
+      flex: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--accent)
+    }
+
+    .fbody b {
+      display: block
+    }
+
+    .link {
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-style: dotted
+    }
+
+    .cgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px
+    }
+
+    .cgrid .card {
+      margin: 0
+    }
+
+    iframe {
+      width: 100%;
+      height: 640px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff
+    }
+
+    /* code */
+    .codewrap {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 14px
+    }
+
+    @media (max-width:900px) {
+      .codewrap {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .files {
+      max-height: 78vh;
+      overflow: auto
+    }
+
+    .files div {
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 12.5px
+    }
+
+    .files div:hover {
+      background: var(--panel2)
+    }
+
+    .files div.on {
+      background: var(--accent-soft);
+      color: var(--accent)
+    }
+
+    .files .grp {
+      color: var(--muted);
+      cursor: default;
+      font-family: var(--sans);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-top: 8px
+    }
+
+    .outline div {
+      padding: 2px 6px;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 12px;
+      border-radius: 4px
+    }
+
+    .outline div:hover {
+      background: var(--panel2)
+    }
+
+    .outline .ch {
+      margin-left: 16px
+    }
+
+    .outline small {
+      color: var(--muted);
+      font-family: var(--sans);
+      margin-left: 6px
+    }
+
+    .src {
+      font: 12.5px/20px var(--mono);
+      overflow: auto;
+      max-height: 70vh;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 0
+    }
+
+    .src .l {
+      display: flex;
+      white-space: pre
+    }
+
+    .src .l.hl {
+      background: var(--warn-soft)
+    }
+
+    .src .n {
+      flex: none;
+      width: 48px;
+      text-align: right;
+      padding-right: 12px;
+      color: var(--c);
+      user-select: none
+    }
+
+    .src .c {
+      white-space: pre
+    }
+
+    .tk-c {
+      color: var(--c);
+      font-style: italic
+    }
+
+    .tk-s {
+      color: var(--s)
+    }
+
+    .tk-k {
+      color: var(--k);
+      font-weight: 600
+    }
+
+    .tk-n {
+      color: var(--n)
+    }
+
+    .tk-f {
+      color: var(--b)
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">
+      <img class="brand-logo" src="/logo.png" alt="Logo del autolavado">
+      <h1>Autolavado M&C</h1>
+    </div>
+    <nav id="nav">
+      <button data-t="chat" class="on">Chat</button>
+      <button data-t="sys">Sistema</button>
+    </nav>
+    <div class="pills">
+      <span class="pill" id="pMcp"><span class="dot"></span><span>MCP…</span></span>
+      <span class="pill" id="pLlm"><span class="dot"></span><span>LLM…</span></span>
+      <button class="btn small" id="btnMcp"></button>
+      <button class="btn small" id="btnLlm"></button>
+      <button class="btn small" id="btnRefresh" title="Volver a comprobar">↻</button>
+    </div>
+  </header>
+  <main>
+    <!-- CHAT -->
+    <section class="tab on" id="tab-chat">
+      <div class="thread">
+        <div class="hero" id="hero">
+          <img class="hero-logo" src="/logo.png" alt="Logo del autolavado">
+          <h2>¿Qué quieres saber de tu autolavado?</h2>
+          <p>Pregunta por ventas, paquetes, horarios o promociones.</p>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div id="trace"></div>
+      </div>
+      <div class="composer">
+        <div class="cbox">
+          <textarea id="q" rows="1" placeholder="Pregunta lo que quieras sobre tus ventas…"></textarea>
+          <div class="crow">
+            <button class="ic" id="reset" title="Borra la conversación y el historial que se le envía al modelo">＋ Nueva
+              conversación</button>
+            <label class="tgl"
+              title="Muestra la petición al LLM, las llamadas MCP y sus resultados en cada respuesta"><input
+                type="checkbox" id="tgl"> Traza técnica abierta</label>
+            <span class="sp"></span>
+            <button class="send" id="send" title="Enviar (Enter)" aria-label="Enviar"><svg width="18" height="18"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M12 19V5M5 12l7-7 7 7" />
+              </svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SYSTEM -->
+    <section class="tab" id="tab-sys">
+      <div class="card">
+        <h2>Configuración efectiva</h2>
+        <div id="cfg"></div>
+      </div>
+      <div class="card">
+        <h2>Historial que se reenvía al modelo</h2>
+        <div id="hist"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+    /* ============================ utilidades ============================ */
+    const $ = (s, r = document) => r.querySelector(s);
+    function h(tag, attrs, ...kids) {
+      const e = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs || {})) {
+        if (v == null || v === false) continue;
+        if (k === "class") e.className = v;
+        else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+        else e.setAttribute(k, v === true ? "" : v);
+      }
+      for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+      return e;
+    }
+    const badge = (t, c = "gray") => h("span", { class: "badge b-" + c }, t);
+    const fmtMs = ms => ms >= 1000 ? (ms / 1000).toFixed(1) + " s" : Math.round(ms) + " ms";
+    async function api(path, body) {
+      const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+      const r = await fetch(path, opt);
+      const j = await r.json().catch(() => ({ error: "Respuesta inválida del servidor." }));
+      if (!r.ok) throw new Error(j.error || r.statusText);
+      return j;
+    }
+    function tryParse(s) { try { const v = JSON.parse(s); return v && typeof v === "object" ? v : null; } catch { return null; } }
+    function copiar(texto, btn) {
+      const fin = () => { const t = btn.textContent; btn.textContent = "¡Copiado!"; setTimeout(() => btn.textContent = t, 1200); };
+      (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(fin).catch(() => {
+        const ta = h("textarea", { style: "position:fixed;opacity:0" }); ta.value = texto; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); fin();
+      });
+    }
+
+    /* ============================ markdown ligero (seguro: solo nodos DOM) ============================ */
+    function inline(t) {
+      const frag = document.createDocumentFragment();
+      const re = /(`[^`]+`)|(\*\*[^*]+\*\*)|(__[^_]+__)|(\*[^*\s][^*]*\*)/g;
+      let i = 0, m;
+      while ((m = re.exec(t))) {
+        if (m.index > i) frag.append(t.slice(i, m.index));
+        const s = m[0];
+        if (m[1]) frag.append(h("code", {}, s.slice(1, -1)));
+        else if (m[2] || m[3]) frag.append(h("strong", {}, s.slice(2, -2)));
+        else frag.append(h("em", {}, s.slice(1, -1)));
+        i = m.index + s.length;
+      }
+      if (i < t.length) frag.append(t.slice(i));
+      return frag;
+    }
+    function md(src) {
+      const out = document.createDocumentFragment();
+      const L = String(src).replace(/\r/g, "").split("\n");
+      const esBloque = l => /^\s*(```|#{1,4}\s|[-*•]\s|\d+[.)]\s|\|)/.test(l) || /^\s*-{3,}\s*$/.test(l);
+      let i = 0;
+      while (i < L.length) {
+        const l = L[i];
+        if (!l.trim()) { i++; continue; }
+        if (/^\s*```/.test(l)) {
+          const buf = []; i++;
+          while (i < L.length && !/^\s*```/.test(L[i])) buf.push(L[i++]);
+          i++; out.append(h("pre", {}, h("code", {}, buf.join("\n")))); continue;
+        }
+        const hm = l.match(/^(#{1,4})\s+(.*)/);
+        if (hm) { out.append(h(hm[1].length <= 2 ? "h3" : "h4", {}, inline(hm[2]))); i++; continue; }
+        if (/^\s*-{3,}\s*$/.test(l)) { out.append(h("hr")); i++; continue; }
+        if (/^\s*\|/.test(l) && i + 1 < L.length && /^\s*\|?\s*:?-{2,}/.test(L[i + 1])) {
+          const cel = s => s.trim().replace(/^\||\|$/g, "").split("|").map(x => x.trim());
+          const head = cel(l); i += 2; const rows = [];
+          while (i < L.length && /^\s*\|/.test(L[i])) rows.push(cel(L[i++]));
+          out.append(h("table", {}, h("thead", {}, h("tr", {}, head.map(c => h("th", {}, inline(c))))),
+            h("tbody", {}, rows.map(r => h("tr", {}, r.map(c => h("td", {}, inline(c))))))));
+          continue;
+        }
+        const lm = l.match(/^\s*([-*•]|\d+[.)])\s+/);
+        if (lm) {
+          const ord = /\d/.test(lm[1]); const lis = [];
+          while (i < L.length) { const m = L[i].match(/^\s*([-*•]|\d+[.)])\s+(.*)/); if (!m) break; lis.push(h("li", {}, inline(m[2]))); i++; }
+          out.append(h(ord ? "ol" : "ul", {}, lis)); continue;
+        }
+        const buf = [];
+        while (i < L.length && L[i].trim() && !esBloque(L[i])) buf.push(L[i++]);
+        if (!buf.length) buf.push(L[i++]);
+        const p = h("p", {}); buf.forEach((x, k) => { if (k) p.append(h("br")); p.append(inline(x)); }); out.append(p);
+      }
+      return out;
+    }
+
+    /* ============================ visor JSON ============================ */
+    function prim(v) {
+      if (v === null) return h("span", { class: "jnull" }, "null");
+      if (typeof v === "string") {
+        const s = h("span", { class: "js" });
+        const LIM = 280;
+        if (v.length <= LIM) { s.textContent = JSON.stringify(v); return s; }
+        s.textContent = JSON.stringify(v.slice(0, LIM)).slice(0, -1) + "…\"";
+        const more = h("span", { class: "jmore" }, `ver todo (${v.length} car.)`);
+        let open = false;
+        more.onclick = e => { e.stopPropagation(); open = !open; s.textContent = open ? v : JSON.stringify(v.slice(0, LIM)).slice(0, -1) + "…\""; more.textContent = open ? "plegar" : `ver todo (${v.length} car.)`; };
+        const w = h("span", {}, s, more); return w;
+      }
+      if (typeof v === "number") return h("span", { class: "jnum" }, String(v));
+      if (typeof v === "boolean") return h("span", { class: "jb" }, String(v));
+      return h("span", {}, String(v));
+    }
+    function jt(v, key, isIdx, open) {
+      const label = key == null ? null : h("span", { class: isIdx ? "ji" : "jk" }, isIdx ? String(key) : JSON.stringify(String(key)));
+      if (v === null || typeof v !== "object") {
+        const row = h("div", { class: "jr" });
+        if (label) row.append(label, h("span", { class: "jp" }, ":"));
+        row.append(prim(v)); return row;
+      }
+      const arr = Array.isArray(v);
+      const entries = arr ? v.map((x, i) => [i, x]) : Object.entries(v);
+      const wrap = h("div", { class: "jn" });
+      const tg = h("span", { class: "tg" }, "▸");
+      const head = h("div", { class: "jh" }, tg);
+      if (label) head.append(label, h("span", { class: "jp" }, ":"));
+      const o = arr ? "[" : "{", c = arr ? "]" : "}";
+      const prev = h("span", { class: "jp" });
+      prev.textContent = !entries.length ? o + c : arr ? `${o} ${entries.length} elemento${entries.length === 1 ? "" : "s"} ${c}`
+        : `${o} ${entries.slice(0, 5).map(e => e[0]).join(", ")}${entries.length > 5 ? ", …" : ""} ${c}`;
+      head.append(prev);
+      const kids = h("div", { class: "jc" }); let built = false; const sub = [];
+      function build() { if (built) return; built = true; for (const [k, x] of entries) { const n = jt(x, k, arr, false); kids.append(n); if (n.setAll) sub.push(n); } }
+      function set(op) { kids.hidden = !op; tg.textContent = op ? "▾" : "▸"; prev.style.display = op ? "none" : ""; if (op) { build(); if (!entries.length) kids.hidden = true; } }
+      head.onclick = () => set(kids.hidden);
+      wrap.setAll = (op, deep = true) => { set(op); if (op && deep) { build(); sub.forEach(n => n.setAll(true)); } else if (!op) sub.forEach(n => n.setAll(false)); };
+      wrap.append(head, kids); set(!!open);
+      return wrap;
+    }
+    function jsonBox(valor, { open = 1, titulo = null, maxH } = {}) {
+      const box = h("div", { class: "jbox" });
+      const body = h("div", { class: "jbody" }); if (maxH) body.style.maxHeight = maxH;
+      const raw = JSON.stringify(valor, null, 2);
+      let t = null, crudo = false;
+      function pintar() {
+        body.replaceChildren();
+        if (crudo) body.append(h("pre", {}, raw));
+        else { t = jt(valor, null, false, open > 0); body.append(t); if (open > 1 && t.setAll) t.setAll(true, true); }
+      }
+      const bExp = h("button", { class: "btn small", onclick: () => { if (crudo) return; t.setAll && t.setAll(true); } }, "＋ Expandir");
+      const bCon = h("button", { class: "btn small", onclick: () => { if (crudo) return; t.setAll && t.setAll(false); } }, "－ Contraer");
+      const bRaw = h("button", { class: "btn small", onclick: () => { crudo = !crudo; bRaw.textContent = crudo ? "Ver árbol" : "Ver crudo"; pintar(); } }, "Ver crudo");
+      const bCopy = h("button", { class: "btn small", onclick: () => copiar(raw, bCopy) }, "Copiar");
+      box.append(h("div", { class: "jbar" }, titulo ? h("b", { style: "font-size:12px" }, titulo) : null, bExp, bCon, bRaw, bCopy, h("span", { class: "sz" }, raw.length.toLocaleString("es") + " car.")), body);
+      pintar(); return box;
+    }
+
+    /* ============================ pestañas ============================ */
+    let pestanaActual = "chat";
+    const cargadas = {};
+    function irA(t) {
+      pestanaActual = t;
+      document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+      document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + t));
+      if (!cargadas[t]) { cargadas[t] = true; ({ sys: cargarSistema }[t] || (() => { }))(); }
+      else if (t === "sys") cargarSistema();
+    }
+    $("#nav").onclick = e => { if (e.target.dataset.t) irA(e.target.dataset.t); };
+
+    /* ============================ estado ============================ */
+    let estado = null;
+    async function refrescarEstado() {
+      for (const [id, txt] of [["#pMcp", "MCP…"], ["#pLlm", "LLM…"]]) { $(id).className = "pill"; $(id + " span:last-child").textContent = txt; }
+      try { estado = await api("/api/estado"); } catch (e) { $("#pMcp span:last-child").textContent = "Sin respuesta de la interfaz"; return; }
+      const m = estado.mcp, l = estado.llm;
+      $("#pMcp").className = "pill " + (m.ok ? "ok" : "bad");
+      $("#pMcp").title = m.ok ? m.url : (m.error || "");
+      $("#pMcp span:last-child").textContent = m.ok ? `MCP conectado · ${m.tools} herramientas` : "MCP apagado";
+      $("#pLlm").className = "pill " + (l.ok && l.model_ok ? "ok" : "bad");
+      $("#pLlm").title = l.ok ? l.url : (l.error || "");
+      $("#pLlm span:last-child").textContent = !l.ok ? "Ollama apagado" : l.model_ok ? `Ollama · ${l.model}` : `Falta modelo ${l.model}`;
+      configurarBoton("#btnMcp", m.ok, "MCP", "/api/mcp", e => e.mcp.ok);
+      configurarBoton("#btnLlm", l.ok, "LLM", "/api/llm", e => e.llm.ok, "Se cerrará Ollama y se descargará el modelo de la memoria. ¿Apagar el LLM?");
+    }
+    function configurarBoton(id, encendido, nombre, base, estaOk, confirmacion) {
+      const btn = $(id); btn.disabled = false; btn.style.display = "";
+      btn.textContent = encendido ? `Apagar ${nombre}` : `Iniciar ${nombre}`;
+      btn.onclick = async () => {
+        if (encendido && confirmacion && !confirm(confirmacion)) return;
+        btn.disabled = true; btn.textContent = encendido ? "Apagando…" : "Iniciando…";
+        try { const r = await api(base + (encendido ? "/detener" : "/iniciar"), {}); if (r.ok === false) alert(r.mensaje); }
+        catch (e) { alert(e.message); }
+        await esperarCambio(estaOk, !encendido);
+      };
+    }
+    async function esperarCambio(estaOk, deseado) {
+      for (let i = 0; i < 25; i++) { await new Promise(r => setTimeout(r, 1000)); await refrescarEstado(); if (estado && estaOk(estado) === deseado) return; }
+      await refrescarEstado();
+    }
+    $("#btnRefresh").onclick = refrescarEstado;
+
+    /* ============================ chat con traza ============================ */
+    const PREGUNTAS = [
+      "¿Cuánto vendí en total y cuánto fue de utilidad?",
+      "¿Cuál es el paquete más vendido y cuál el menos vendido?",
+      "¿Qué tipo de vehículo me deja más ingresos?",
+      "¿Qué días de la semana y qué horas son los más flojos?",
+      "¿Qué promociones me recomiendas?",
+      "Si le pongo 10 % de descuento al Paquete 3 de camioneta chica, ¿cuánto más tengo que vender?",
+      "Simula un descuento del 150 % en el Paquete 1 de auto chico",
+    ];
+    PREGUNTAS.forEach(p => $("#chips").append(h("span", { class: "chip", onclick: () => { $("#q").value = p; enviar(); } }, p)));
+    $("#q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(); } });
+    $("#q").addEventListener("input", e => { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 160) + "px"; });
+    $("#send").onclick = enviar;
+    $("#reset").onclick = async () => {
+      if (enCurso) return;
+      try { await api("/api/reiniciar", {}); } catch (e) { alert(e.message); return; }
+      $("#trace").replaceChildren(); $("#hero").classList.remove("off"); $("#q").focus();
+    };
+    try { $("#tgl").checked = localStorage.getItem("trazaAbierta") === "1"; } catch { /* sin almacenamiento */ }
+    $("#tgl").onchange = e => {
+      try { localStorage.setItem("trazaAbierta", e.target.checked ? "1" : "0"); } catch { /* sin almacenamiento */ }
+      document.querySelectorAll("details.trace").forEach(d => d.open = e.target.checked);
+    };
+
+    let enCurso = false;
+    const abajo = () => window.scrollTo({ top: document.body.scrollHeight });
+    const cercaDelFinal = () => document.body.scrollHeight - (window.scrollY + window.innerHeight) < 180;
+
+    function pensar() {
+      const lbl = h("span", {}, "Pensando…");
+      const el = h("div", { class: "a-row" }, h("img", { class: "av pulse", src: "/logo.png", alt: "" }),
+        h("div", { class: "a-body" }, h("div", { class: "think" }, h("span", { class: "dots" }, h("span"), h("span"), h("span")), lbl)));
+      return { el, lbl };
+    }
+    function quitarPensando(ctx) { if (ctx.pensando) { ctx.pensando.el.remove(); ctx.pensando = null; } }
+    function trazaEl(ctx) {
+      if (!ctx.traza) {
+        const sum = h("summary", {}, "Traza técnica"), body = h("div", { class: "tbody" });
+        const d = h("details", { class: "trace" }, sum, body); d.open = $("#tgl").checked;
+        ctx.bloque.insertBefore(d, ctx.pensando ? ctx.pensando.el : null);
+        ctx.traza = { d, sum, body };
+      }
+      return ctx.traza;
+    }
+    function paso(ctx, el) {
+      const t = trazaEl(ctx); t.body.append(el); ctx.pasos++;
+      t.sum.textContent = `Traza técnica · ${ctx.pasos} paso${ctx.pasos === 1 ? "" : "s"}`;
+    }
+    function respuesta(texto) {
+      const cuerpo = h("div", { class: "md" });
+      const bc = h("button", { class: "ic", onclick: () => copiar(texto, bc) }, "⧉ Copiar");
+      const acc = h("div", { class: "a-actions" }, bc);
+      const row = h("div", { class: "a-row" }, h("img", { class: "av", src: "/logo.png", alt: "" }), h("div", { class: "a-body" }, cuerpo, acc));
+      const n = texto.length;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || n < 4) { cuerpo.replaceChildren(md(texto)); return row; }
+      acc.style.visibility = "hidden";
+      const salto = Math.max(3, Math.ceil(n / 80)); let k = 0;
+      (function tick() {
+        k = Math.min(n, k + salto);
+        const seguir = cercaDelFinal();
+        cuerpo.replaceChildren(md(texto.slice(0, k)));
+        if (seguir) abajo();
+        if (k < n) setTimeout(tick, 18); else acc.style.visibility = "visible";
+      })();
+      return row;
+    }
+
+    async function enviar() {
+      const pregunta = $("#q").value.trim(); if (!pregunta || enCurso) return;
+      enCurso = true; $("#send").disabled = true; $("#q").value = ""; $("#q").style.height = "auto";
+      $("#hero").classList.add("off");
+      try { const { id } = await api("/api/chat", { pregunta }); await seguirTrabajo(id, pregunta); }
+      catch (e) { $("#trace").append(h("div", { class: "alert" }, e.message)); }
+      enCurso = false; $("#send").disabled = false; $("#q").focus();
+    }
+
+    async function seguirTrabajo(id, pregunta) {
+      const ctx = { rondas: {}, tools: {}, resumen: [], llm: [], t0: Date.now(), tokens: { p: 0, e: 0 }, bloque: h("div", { class: "turn" }), traza: null, pasos: 0, pensando: pensar() };
+      ctx.bloque.append(h("div", { class: "u-msg" }, pregunta), ctx.pensando.el);
+      $("#trace").append(ctx.bloque);
+      abajo();
+      let desde = 0, fin = false;
+      while (!fin) {
+        let r; try { r = await api(`/api/trabajo/${id}?desde=${desde}`); } catch (e) { ctx.bloque.append(h("div", { class: "alert" }, e.message)); break; }
+        const seguir = cercaDelFinal();   // solo se baja solo si ya estabas al final: si subiste a leer, te respeta
+        for (const ev of r.eventos) { pintarEvento(ev, ctx); desde = ev.i + 1; }
+        if (seguir && r.eventos.length) abajo();
+        fin = r.terminado && !r.eventos.length;
+        if (!fin) await new Promise(res => setTimeout(res, 350));
+      }
+      quitarPensando(ctx);
+      pintarResumen(ctx);
+    }
+
+    function step(clase, titulo, extra, abierto = true) {
+      const sp = h("span", { class: "sp" });
+      const hd = h("div", { class: "hd" }, h("span", { class: "t" }, titulo), sp);
+      const bd = h("div", { class: "bd" });
+      const el = h("div", { class: "step " + clase + (abierto ? "" : " collapsed") }, hd, bd);
+      hd.onclick = () => el.classList.toggle("collapsed");
+      return { el, hd, bd, sp };
+    }
+    function sec(titulo, contenido, extra) { return h("div", { class: "sec" }, h("div", { class: "lbl" }, titulo, extra), contenido); }
+
+    function renderMensaje(m) {
+      const d = h("div", { class: "msg r-" + m.role }, h("span", { class: "role" }, m.role + (m.tool_name ? ` · ${m.tool_name}` : "")));
+      const c = typeof m.content === "string" ? m.content : "";
+      if (m.role === "system" || (m.role === "tool" && c.length > 160)) {
+        const det = h("details", {}, h("summary", {}, `${c.length.toLocaleString("es")} caracteres — ver`));
+        const j = m.role === "tool" ? tryParse(c) : null;
+        det.append(j ? jsonBox(j, { open: 1, maxH: "300px" }) : h("div", { class: "txt mono" }, c)); d.append(det);
+      } else if (c) d.append(h("span", { class: "txt" }, c));
+      if (m.tool_calls && m.tool_calls.length) for (const tc of m.tool_calls) {
+        d.append(h("div", { class: "mono", style: "margin-top:4px" }, badge("tool_call", "violet"), " ", h("b", {}, tc.function?.name), " ", JSON.stringify(tc.function?.arguments)));
+      }
+      return d;
+    }
+    function mensajesBox(msgs) { const w = h("div", {}); msgs.forEach(m => w.append(renderMensaje(m))); return w; }
+
+    function pestanas(def) {
+      const bar = h("div", { class: "tabs2" }), cont = h("div", {});
+      const btns = [];
+      def.forEach(([nombre, fn], i) => {
+        const b = h("button", { onclick: () => sel(i) }, nombre); btns.push(b); bar.append(b);
+      });
+      function sel(i) { btns.forEach((b, k) => b.classList.toggle("on", k === i)); cont.replaceChildren(def[i][1]()); }
+      sel(0); return h("div", {}, bar, cont);
+    }
+
+    function pintarEvento(ev, ctx) {
+      const B = ctx.bloque;
+      switch (ev.tipo) {
+        case "inicio": break; // la pregunta ya se pintó al enviarla
+        case "nota": trazaEl(ctx).body.append(h("div", { class: "note" }, ev.texto)); break;
+        case "llm_request": {
+          const b = ev.body, n = ev.n;
+          if (ctx.pensando) ctx.pensando.lbl.textContent = n > 1 ? `Pensando… (ronda ${n})` : "Consultando al modelo…";
+          const s = step("llm", `POST al LLM · ronda ${n}`, null, true);
+          s.sp.append(badge(b.model, "blue"), badge(`${b.messages.length} mensajes`, "gray"), badge(`${(b.tools || []).length} herramientas`, "gray"));
+          const estadoEl = h("span", {}, h("span", { class: "spin" }), "esperando al modelo…"); s.sp.append(estadoEl);
+          s.bd.append(sec("Petición", h("div", {},
+            h("div", { class: "http" }, h("b", {}, "POST "), ev.url, h("br"), "Content-Type: application/json"),
+            pestanas([
+              ["Mensajes", () => mensajesBox(b.messages)],
+              ["Opciones", () => jsonBox({ model: b.model, stream: b.stream, options: b.options }, { open: 2 })],
+              ["Herramientas enviadas", () => jsonBox(b.tools || [], { open: 1 })],
+              ["Cuerpo JSON completo", () => jsonBox(b, { open: 1 })],
+            ]))));
+          const resp = h("div", {}); s.bd.append(resp);
+          ctx.rondas[n] = { s, estadoEl, resp, req: b }; paso(ctx, s.el); break;
+        }
+        case "llm_response": {
+          const r = ctx.rondas[ev.n]; if (!r) break; const b = ev.body, m = b.message || {};
+          r.estadoEl.replaceChildren(badge("200 OK", "ok"), " ", badge(fmtMs(ev.ms), "gray"));
+          const calls = m.tool_calls || [];
+          if (b.prompt_eval_count) ctx.tokens.p += b.prompt_eval_count; if (b.eval_count) ctx.tokens.e += b.eval_count;
+          const items = [];
+          items.push(h("div", { class: "facts" },
+            calls.length ? badge(`el modelo pide ${calls.length} herramienta${calls.length > 1 ? "s" : ""}: ` + calls.map(c => c.function?.name).join(", "), "violet") : badge("el modelo responde con texto (sin herramientas)", "accent"),
+            b.prompt_eval_count != null ? badge(`${b.prompt_eval_count} tokens leídos`, "gray") : null,
+            b.eval_count != null ? badge(`${b.eval_count} tokens generados`, "gray") : null,
+            b.done_reason ? badge("done: " + b.done_reason, "gray") : null));
+          if (m.content) items.push(h("div", { class: "msg r-assistant" }, h("span", { class: "role" }, "assistant"), h("span", { class: "txt" }, m.content)));
+          items.push(pestanas([["Mensaje del modelo", () => jsonBox(m, { open: 3 })], ["Respuesta JSON completa", () => jsonBox(b, { open: 1 })]]));
+          r.resp.append(sec("Respuesta del LLM", h("div", {}, ...items)));
+          break;
+        }
+        case "llm_error": {
+          const r = ctx.rondas[ev.n]; if (r) { r.estadoEl.replaceChildren(badge("error", "err")); r.s.el.classList.add("errored"); } break;
+        }
+        case "tool_call": {
+          const n = ev.n;
+          if (ctx.pensando) ctx.pensando.lbl.textContent = `Consultando los datos · ${ev.name}…`;
+          const s = step("tool", `Herramienta MCP · ${ev.name}`, null, true);
+          s.sp.append(badge("llamada " + n, "violet"));
+          const estadoEl = h("span", {}, h("span", { class: "spin" }), "ejecutando…"); s.sp.append(estadoEl);
+          const args = ev.arguments || {}; const ks = Object.keys(args);
+          const tabla = ks.length ? h("table", { class: "t" }, h("thead", {}, h("tr", {}, h("th", {}, "Parámetro"), h("th", {}, "Valor enviado"), h("th", {}, "Tipo"))),
+            h("tbody", {}, ks.map(k => h("tr", {}, h("td", { class: "mono" }, k), h("td", { class: "mono" }, typeof args[k] === "object" ? JSON.stringify(args[k]) : String(args[k])), h("td", {}, badge(Array.isArray(args[k]) ? "array" : typeof args[k], "gray"))))))
+            : h("div", { class: "muted" }, "Sin parámetros (el modelo no envió ninguno).");
+          s.bd.append(sec("Qué pidió el modelo", h("div", {}, h("div", { class: "mono", style: "margin-bottom:6px" }, "Herramienta: ", h("b", {}, ev.name)), tabla)));
+          s.bd.append(sec("Mensaje enviado al servidor MCP (JSON-RPC equivalente)", h("div", {},
+            h("div", { class: "http" }, h("b", {}, "POST "), ev.url, h("br"), "Streamable HTTP · método ", h("b", {}, "tools/call")), jsonBox(ev.jsonrpc, { open: 3 }))));
+          const resp = h("div", {}); s.bd.append(resp);
+          ctx.tools[n] = { s, estadoEl, resp, name: ev.name, args }; paso(ctx, s.el); break;
+        }
+        case "tool_result": {
+          const t = ctx.tools[ev.n]; if (!t) break;
+          const j = tryParse(ev.text);
+          const malo = ev.is_error || (j && j.ok === false);
+          t.estadoEl.replaceChildren(badge(ev.transporte ? "sin conexión" : malo ? "error controlado" : "OK", malo ? "err" : "ok"), " ", badge(fmtMs(ev.ms), "gray"));
+          if (malo) t.s.el.classList.add("errored");
+          ctx.resumen.push({ n: ev.n, name: t.name, args: t.args, malo, ms: ev.ms, size: ev.text.length });
+          t.resp.append(sec("Resultado de la herramienta", resultadoVista(j, ev.text, malo)));
+          break;
+        }
+        case "final": quitarPensando(ctx); B.append(respuesta(ev.texto)); break;
+        case "error": quitarPensando(ctx); B.append(h("div", { class: "alert" }, ev.mensaje)); break;
+      }
+    }
+
+    function resultadoVista(j, texto, malo) {
+      const w = h("div", {});
+      if (!j) { w.append(h("pre", { class: "mono", style: "white-space:pre-wrap;margin:0" }, texto)); return w; }
+      if (malo && j.error) {
+        w.append(h("div", { class: "alert", style: "margin:0 0 8px" }, h("b", {}, j.error.mensaje || "Error"),
+          j.error.como_corregir ? h("div", { style: "margin-top:4px" }, "Cómo corregir: " + j.error.como_corregir) : null,
+          j.error.valor_recibido != null ? h("div", { class: "mono" }, "Valor recibido: " + JSON.stringify(j.error.valor_recibido)) : null));
+      } else {
+        const f = h("div", { class: "facts" });
+        if (j.periodo_aplicado) f.append(badge(`periodo: ${j.periodo_aplicado.inicio ?? "?"} → ${j.periodo_aplicado.fin ?? "?"}`, "blue"));
+        if (j.notas_consideradas != null) f.append(badge(`${j.notas_consideradas} notas`, "gray"));
+        if (j.moneda) f.append(badge(j.moneda, "gray"));
+        f.append(badge(`${texto.length.toLocaleString("es")} caracteres`, "gray"));
+        w.append(f);
+        if (Array.isArray(j.advertencias) && j.advertencias.length) w.append(h("div", { class: "note" }, h("b", {}, "Advertencias: "), j.advertencias.join(" · ")));
+      }
+      w.append(jsonBox(j, { open: 1 }));
+      return w;
+    }
+
+    function pintarResumen(ctx) {
+      if (!ctx.resumen.length && !Object.keys(ctx.rondas).length) return;
+      const rondas = Object.keys(ctx.rondas).length;
+      const s = step("", "Resumen de esta pregunta", null, true);
+      s.el.style.borderLeftColor = "var(--accent)";
+      s.sp.append(badge(fmtMs(Date.now() - ctx.t0), "gray"), badge(`${rondas} llamadas al LLM`, "blue"), badge(`${ctx.resumen.length} herramientas MCP`, "violet"));
+      if (ctx.resumen.length) s.bd.append(h("table", { class: "t" },
+        h("thead", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, "Herramienta"), h("th", {}, "Parámetros"), h("th", {}, "Estado"), h("th", {}, "Tiempo"), h("th", {}, "Tamaño"))),
+        h("tbody", {}, ctx.resumen.map(r => h("tr", {}, h("td", {}, r.n), h("td", { class: "mono" }, h("b", {}, r.name)), h("td", { class: "mono" }, JSON.stringify(r.args)),
+          h("td", {}, badge(r.malo ? "error" : "OK", r.malo ? "err" : "ok")), h("td", {}, fmtMs(r.ms)), h("td", {}, r.size.toLocaleString("es") + " car."))))));
+      else s.bd.append(h("div", { class: "muted" }, "El modelo respondió sin llamar a ninguna herramienta."));
+      if (ctx.tokens.p) s.bd.append(h("div", { class: "muted", style: "margin-top:8px" }, `Tokens del modelo: ${ctx.tokens.p.toLocaleString("es")} leídos · ${ctx.tokens.e.toLocaleString("es")} generados (suma de las ${rondas} llamadas).`));
+      const t = trazaEl(ctx); t.body.append(s.el);
+      t.sum.textContent = `Traza técnica · ${rondas} llamada${rondas === 1 ? "" : "s"} al LLM · ${ctx.resumen.length} herramienta${ctx.resumen.length === 1 ? "" : "s"} · ${fmtMs(Date.now() - ctx.t0)}`;
+    }
+
+    /* ============================ sistema ============================ */
+    const sistemaPrevio = {};
+    async function cargarSistema() {
+      // 1) Pedir todo primero (sin tocar la pantalla mientras se espera).
+      let c = null, errCfg = null;
+      try { c = await api("/api/config"); } catch (e) { errCfg = e.message; }
+      const hi = await api("/api/historial").catch(() => ({ mensajes: [] }));
+      if (pestanaActual !== "sys") return;
+      // 2) Redibujar solo lo que cambió, para no encoger la página ni perder lo desplegado.
+      const poner = (sel, clave, datos, construir) => {
+        const firma = JSON.stringify(datos);
+        if (sistemaPrevio[clave] === firma) return;
+        sistemaPrevio[clave] = firma; $(sel).replaceChildren(construir());
+      };
+      const y = window.scrollY;
+      poner("#cfg", "cfg", errCfg ?? c, () => errCfg ? h("div", { class: "alert" }, errCfg) : h("div", {},
+        h("div", { class: "muted", style: "margin-bottom:6px" }, c.archivo ? "Archivo: " + c.archivo : "Sin archivo de configuración (valores por defecto)"),
+        h("div", { class: "kv mono" }, Object.keys(c.valores).flatMap(k => [h("span", { class: "k" }, k), h("span", {}, String(c.valores[k]), "  ", badge(c.origenes[k], "gray"))])),
+        h("div", { style: "margin-top:8px" }, h("b", {}, "URL completa del POST al LLM: "), h("span", { class: "mono" }, c.url_chat_llm))));
+      poner("#hist", "hist", hi.mensajes, () => hi.mensajes.length ? jsonBox(hi.mensajes, { open: 1 }) : h("div", { class: "muted" }, "Todavía no hay conversación."));
+      if (window.scrollY !== y) window.scrollTo({ top: y });
+    }
+
+    /* ============================ arranque ============================ */
+    refrescarEstado();
+    setInterval(() => { if (pestanaActual === "sys") cargarSistema(); }, 4000);
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,31 @@
+﻿{
+  "_nota": "Glosario de abreviaturas del punto de venta. Es un archivo de datos: edítalo libremente; el servidor lo vuelve a leer solo. Las claves deben coincidir con lo que aparece en la columna CLAVE del Excel (antes y después de ' - ').",
+  "vehiculos": {
+    "AUTO CH": "auto chico",
+    "AUTO G": "auto grande",
+    "C. CHICA": "camioneta chica",
+    "C. MEDIANA": "camioneta mediana",
+    "C. GRANDE": "camioneta grande",
+    "EXTRA G": "vehículo extra grande",
+    "CHICA": "moto chica",
+    "MEDIANA": "moto mediana",
+    "GRANDE": "moto grande",
+    "MOTONETA": "motoneta",
+    "1PZ": "una pieza (un asiento)"
+  },
+  "paquetes": {
+    "PAQUETE 0": "lavado de motocicleta",
+    "LAV. EXT.": "lavado exterior",
+    "LAV. GEL": "lavado con gel",
+    "LAV. TEFLON": "lavado con teflón",
+    "ASPIRADO INT.": "aspirado interior",
+    "CREMA TAB.": "crema para tablero",
+    "EXCESO PELO": "cargo por exceso de pelo de mascota",
+    "CAJUELA": "limpieza de cajuela",
+    "ENCERADO": "encerado",
+    "ASIENTOS TELA": "lavado de asientos de tela",
+    "ASIENTOS TELA RESIDUOS": "lavado de asientos de tela con residuos"
+  },
+  "_nota_excluir": "Conceptos (parte de la CLAVE antes de ' - ') que no deben aparecer en sugerencias de promoción, por ejemplo cargos adicionales.",
+  "excluir_de_promociones": ["EXCESO PELO"]
+}

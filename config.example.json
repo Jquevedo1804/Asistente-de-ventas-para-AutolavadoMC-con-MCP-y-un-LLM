@@ -1,0 +1,25 @@
+{
+  "mcp": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "path": "/mcp",
+    "url": "http://127.0.0.1:8000/mcp"
+  },
+  "llm": {
+    "provider": "ollama",
+    "baseUrl": "http://localhost:11434",
+    "chatPath": "/api/chat",
+    "model": "qwen2.5:7b",
+    "temperature": 0.1,
+    "numCtx": 8192
+  },
+  "datos": {
+    "excel": "datos/*.xlsx",
+    "glosario": "datos/glosario.json",
+    "moneda": "MXN"
+  },
+  "chat": {
+    "maxIteraciones": 6,
+    "turnosHistorial": 1
+  }
+}

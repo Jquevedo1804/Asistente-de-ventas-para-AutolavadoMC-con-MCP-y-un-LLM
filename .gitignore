@@ -1,0 +1,18 @@
+# Entorno y cachés de Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Archivos generados o de trabajo local
+graphify-out/
+.claude/
+README_completo.bak.md
+evidencias/
+pruebas/
+scripts/
+pytest.ini
+
+# Documento del enunciado
+*.bak
+*.bak.md
